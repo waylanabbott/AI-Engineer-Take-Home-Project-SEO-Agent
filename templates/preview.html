@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Preview Changes</title>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; margin: 3rem; max-width: 900px; }
+    pre { background: #f9fafb; padding: 0.5rem; overflow-x: auto; font-size: 0.8rem; }
+    .card { border: 1px solid #e5e7eb; padding: 1rem; margin-bottom: 1rem; border-radius: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Preview Proposed Changes</h1>
+
+  {% if previews %}
+    <form method="POST" action="{{ url_for('apply') }}">
+      {% for p in previews %}
+        <div class="card">
+          <label>
+            <input type="checkbox" name="preview_idx" value="{{ loop.index0 }}" checked>
+            Apply change for <code>{{ p.url }}</code> – {{ p.issue_type }}
+          </label>
+          <p><strong>Recommendation:</strong> {{ p.recommendation }}</p>
+          <p><strong>Before:</strong></p>
+          <pre>{{ p.before }}</pre>
+          <p><strong>After:</strong></p>
+          <pre>{{ p.after }}</pre>
+        </div>
+      {% endfor %}
+      <button type="submit">Apply selected changes</button>
+    </form>
+  {% else %}
+    <p>No safe, automatically-implementable changes were found for the selected tasks.</p>
+  {% endif %}
+
+  <p style="margin-top:2rem;"><a href="{{ url_for('index') }}">← Run another audit</a></p>
+</body>
+</html>

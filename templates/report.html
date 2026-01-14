@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SEO Audit Report</title>
+  
+  <p style="margin-top:1.5rem;">
+    <a href="{{ url_for('download_seo_plan') }}">Download SEO Plan (Markdown)</a>
+  </p>
+  
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; margin: 3rem; max-width: 900px; }
+    h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    h2 { margin-top: 2rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+    th, td { border: 1px solid #ddd; padding: 0.5rem; vertical-align: top; }
+    th { background: #f5f5f5; text-align: left; }
+    .pill { display: inline-block; padding: 0.1rem 0.4rem; border-radius: 999px; font-size: 0.75rem; }
+    .pill-high { background: #fee2e2; }
+    .pill-med { background: #fef3c7; }
+    .pill-low { background: #e0f2fe; }
+  </style>
+</head>
+<body>
+  <h1>SEO Audit Report</h1>
+  <p><strong>Start URL:</strong> {{ start_url }}</p>
+  <p><strong>Pages crawled:</strong> {{ pages_crawled }}</p>
+  <p><strong>Total issues:</strong> {{ issues|length }}</p>
+  <p><strong>Total tasks:</strong> {{ tasks|length }}</p>
+
+  <h2>Issues</h2>
+  {% if issues %}
+    <ul>
+      {% for issue in issues %}
+        <li><strong>{{ issue.issue_type }}</strong> on
+          <code>{{ issue.url }}</code> – {{ issue.message }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No issues found 🎉</p>
+  {% endif %}
+
+  <h2>Planned Tasks</h2>
+  {% if tasks %}
+    <form method="POST" action="{{ url_for('preview') }}">
+      <p>Select tasks you want the agent to propose changes for (titles, meta descriptions, schema):</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Implement?</th>
+            <th>URL</th>
+            <th>Issue</th>
+            <th>Impact</th>
+            <th>Effort</th>
+            <th>Conf.</th>
+            <th>Recommendation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tasks %}
+            <tr>
+              <td>
+                {% if t.proposed_change.type %}
+                  <input type="checkbox" name="task_id" value="{{ t.id }}">
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+              <td><code>{{ t.url }}</code></td>
+              <td>{{ t.issue_type }}</td>
+              <td><span class="pill pill-{{ 'high' if t.impact == 'High' else 'med' if t.impact == 'Medium' else 'low' }}">{{ t.impact }}</span></td>
+              <td>{{ t.effort }}</td>
+              <td>{{ t.confidence }}</td>
+              <td>{{ t.recommendation }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <button type="submit">Preview changes</button>
+    </form>
+  {% else %}
+    <p>No tasks were generated.</p>
+  {% endif %}
+
+  <p style="margin-top:2rem;"><a href="{{ url_for('index') }}">← Run another audit</a></p>
+</body>
+</html>
